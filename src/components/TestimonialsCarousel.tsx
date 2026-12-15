@@ -47,6 +47,31 @@ const slides: SlideItem[] = [
   },
 ];
 
+// Reproducao defensiva: no WKWebView (Instagram/Facebook no iOS), chamar play()/pause()
+// durante a troca ou desmontagem de um <video> pode lancar InvalidStateError
+// ("The object is in an invalid state."). Estes helpers engolem o erro sincrono
+// e a rejeicao da promise para a interacao nunca quebrar.
+const safePlay = (video: HTMLVideoElement | null) => {
+  if (!video) return;
+  try {
+    const promise = video.play();
+    if (promise && typeof promise.catch === 'function') {
+      promise.catch(() => {});
+    }
+  } catch {
+    // video em estado invalido (trocando de midia/desmontando) — ignora
+  }
+};
+
+const safePause = (video: HTMLVideoElement | null) => {
+  if (!video) return;
+  try {
+    video.pause();
+  } catch {
+    // idem
+  }
+};
+
 export const TestimonialsCarousel: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
@@ -136,27 +161,43 @@ export const TestimonialsCarousel: React.FC = () => {
 
   useEffect(() => {
     const videoElem = videoRef.current;
-    if (slides[currentIndex]?.type === 'video' && videoElem) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              videoElem.play().catch(() => {});
-            } else {
-              videoElem.pause();
-            }
-          });
-        },
-        { threshold: 0.3 }
-      );
+    if (slides[currentIndex]?.type !== 'video' || !videoElem) return;
 
-      if (containerRef.current) {
-        observer.observe(containerRef.current);
-      }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            safePlay(videoElem);
+          } else {
+            safePause(videoElem);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
 
-      return () => observer.disconnect();
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
     }
+
+    return () => {
+      observer.disconnect();
+      // Pausa antes da troca/desmontagem do elemento para nao deixar
+      // uma reproducao pendente em um <video> removido (erro no iOS).
+      safePause(videoElem);
+    };
   }, [currentIndex]);
+
+  // Ao trocar de slide no lightbox ou fecha-lo, pausa o video anterior de forma
+  // segura: reaproveitar um <video> em reproducao ao trocar de midia era a causa
+  // provavel do InvalidStateError no Instagram (iOS).
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    safePlay(lightboxVideoRef.current);
+    return () => {
+      safePause(lightboxVideoRef.current);
+    };
+  }, [lightboxIndex]);
 
   const centerOffset = (containerWidth / 2) - (cardWidth / 2) - (currentIndex * (cardWidth + cardGap));
 
@@ -201,6 +242,7 @@ export const TestimonialsCarousel: React.FC = () => {
                       {isSectionVisible && isActive ? (
                         <>
                           <video
+                            key={slide.id}
                             ref={videoRef}
                             src={slide.src}
                             loop
@@ -336,10 +378,12 @@ export const TestimonialsCarousel: React.FC = () => {
           >
             {slides[lightboxIndex].type === 'video' ? (
               <video
+                key={`lightbox-${slides[lightboxIndex].id}`}
                 ref={lightboxVideoRef}
                 src={slides[lightboxIndex].src}
                 controls
                 autoPlay
+                muted
                 playsInline
                 className="max-w-full max-h-[75vh] sm:max-h-[80vh] rounded-2xl shadow-2xl bg-black"
               />

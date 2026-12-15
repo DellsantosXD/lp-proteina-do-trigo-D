@@ -135,9 +135,7 @@ export default function App() {
 
   const activeProtocol = getProtocolById(selectedProtocolId);
   const activeInstallment =
-    activeProtocol.price === 197 ? '19,78' :
-    activeProtocol.price === 267 ? '26,81' :
-    activeProtocol.price === 327 ? '32,83' :
+    (activeProtocol as any).installments ||
     (activeProtocol.price / 12).toFixed(2).replace('.', ',');
 
   return (
@@ -606,9 +604,39 @@ export default function App() {
             *Os resultados estruturais capilares são cumulativos e variam de pessoa para pessoa.
           </p>
 
+          {/* Dúvidas rápidas — resumo das perguntas mais abertas do FAQ, junto da oferta */}
+          <div className="mt-12 max-w-4xl mx-auto text-left">
+            <h3 className="text-center font-serif text-2xl sm:text-3xl font-black text-bordo tracking-tight mb-6">
+              Dúvidas rápidas antes de escolher
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="rounded-2xl border border-tan-deep/20 bg-cream/40 p-5">
+                <p className="font-sans font-extrabold text-sm text-bordo mb-2">Posso parcelar?</p>
+                <p className="font-sans text-sm text-ink-soft leading-relaxed">
+                  Sim. No checkout você escolhe a forma de pagamento e pode parcelar conforme as condições apresentadas no momento da compra.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-tan-deep/20 bg-cream/40 p-5">
+                <p className="font-sans font-extrabold text-sm text-bordo mb-2">O tratamento pesa ou endurece o cabelo?</p>
+                <p className="font-sans text-sm text-ink-soft leading-relaxed">
+                  Não, quando utilizado conforme o protocolo. A tecnologia atua nas áreas mais fragilizadas da fibra, sem o aspecto rígido comum em reconstruções convencionais.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-tan-deep/20 bg-cream/40 p-5">
+                <p className="font-sans font-extrabold text-sm text-bordo mb-2">Como uso e com que frequência?</p>
+                <p className="font-sans text-sm text-ink-soft leading-relaxed">
+                  A aplicação é feita em casa, sem precisar ir ao salão. A frequência depende do nível de afinamento e de dano da fibra — e você recebe toda a orientação dentro do protocolo.
+                </p>
+              </div>
+            </div>
+            <p className="text-center font-sans text-xs text-ink-soft/80 mt-4">
+              Outras dúvidas estão respondidas no FAQ completo, no fim desta página.
+            </p>
+          </div>
+
           <div className="mt-12 max-w-sm mx-auto">
             <a
-              href={(activeProtocol as any).checkoutUrl || 'https://pay.youshop.com.br/BRFYWVIZZTWAMNB1'}
+              href={(activeProtocol as any).checkoutUrl || 'https://pay.youshop.com.br/QE2D9SOATVDQ3G95'}
               onClick={() => trackInitiateCheckout(activeProtocol.name, activeProtocol.price, (activeProtocol as any).checkoutUrl)}
               className="inline-flex items-center justify-center w-full bg-gradient-to-r from-bordo to-bordo-deep hover:from-bordo-deep hover:to-bordo text-cream text-base font-sans font-bold py-5 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
             >

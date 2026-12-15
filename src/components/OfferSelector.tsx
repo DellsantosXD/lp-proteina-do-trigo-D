@@ -30,17 +30,18 @@ const protocols: ExtendedProtocol[] = [
   {
     id: 1,
     name: 'Protocolo Essencial',
-    priceLabel: '197,00',
+    priceLabel: '279,00',
     subtitle: 'Se você deseja fios restaurados e encorpados, a aplicação isolada da Proteína Pro Filler reconstrói a estrutura do fio em toda a sua extensão.',
-    price: 197,
-    installments: '19,78',
+    price: 279,
+    installments: '28,01',
     description: 'Para começar',
     items: [
-      'Proteína do Trigo Pro Filler (100g)'
+      'Proteína do Trigo Pro Filler (200g)'
     ],
     imageUrl: '/products/proteina-trigo-pro-filler-cutout.webp',
     infoBox: 'Para começar',
-    checkoutUrl: 'https://pay.youshop.com.br/JN9DUO3SJMXM1OQL',
+    hasFreeShipping: true,
+    checkoutUrl: 'https://pay.youshop.com.br/YJBDHFKKHVHQY6DD',
     bonusSection: {
       title: 'BÔNUS',
       itemCountLabel: '2 itens',
@@ -59,20 +60,21 @@ const protocols: ExtendedProtocol[] = [
   {
     id: 2,
     name: 'Protocolo Intensivo',
-    originalPrice: '348,00',
-    priceLabel: '267,00',
+    originalPrice: '418,00',
+    priceLabel: '347,00',
     subtitle: 'Escolha este se você sente o afinamento surgindo já desde a raiz, o Protocolo Intensivo soma o Sérum Fortalecedor que cuida do bulbo capilar e fortalece desde a raiz.',
-    price: 267,
-    installments: '27,85',
+    price: 347,
+    installments: '34,84',
     badge: 'Recomendado',
     description: 'Escolha este se você sente o afinamento surgindo já desde a raiz, o Protocolo Intensivo soma o Sérum Fortalecedor que cuida do bulbo capilar e fortalece desde a raiz.',
     items: [
-      'Proteína do Trigo Pro Filler (100g)',
+      'Proteína do Trigo Pro Filler (200g)',
       'Sérum Fortalecedor (60 ml)'
     ],
     imageUrl: '/products/protocolo-2-kit-cutout.webp',
     infoBox: 'Escolha este se você sente o afinamento surgindo já desde a raiz, o Protocolo Intensivo soma o Sérum Fortalecedor que cuida do bulbo capilar e fortalece desde a raiz.',
-    checkoutUrl: 'https://pay.youshop.com.br/KPQVFOAEEP8ZTYNL',
+    hasFreeShipping: true,
+    checkoutUrl: 'https://pay.youshop.com.br/DVAQGETLGDMWTKEA',
     bonusSection: {
       title: 'BÔNUS',
       itemCountLabel: '5 itens',
@@ -101,23 +103,23 @@ const protocols: ExtendedProtocol[] = [
   {
     id: 3,
     name: 'Protocolo Completo',
-    originalPrice: '490,00',
-    priceLabel: '327,00',
-    subtitle: 'Para quem busca limpeza suave com hidratação intensa sem ressecar, o Protocolo Completo inclui o Shampoo Super Hidratante Sweet Moment (Chlorella e Fiber Detox), que remove depósitos minerais da água e prepara os fios da raiz às pontas.',
+    originalPrice: '556,00',
+    priceLabel: '397,00',
+    subtitle: 'Caso o seu cabelo também apresente oleosidade excessiva, dando o aspecto grudado e reduzindo o balanço natural, o Protocolo Completo prepara perfeitamente o terreno folicular da Raíz às pontas fazendo também um Detox no couro.',
     topHeaderBadge: '🔥 MELHOR CUSTO-BENEFÍCIO',
-    price: 327,
-    installments: '32,83',
+    price: 397,
+    installments: '39,86',
     badge: 'Mais completo',
-    description: 'Para quem busca limpeza suave com hidratação intensa sem ressecar, o Protocolo Completo inclui o Shampoo Super Hidratante Sweet Moment (Chlorella e Fiber Detox), que remove depósitos minerais da água e prepara os fios da raiz às pontas.',
+    description: 'Caso o seu cabelo também apresente oleosidade excessiva, dando o aspecto grudado e reduzindo o balanço natural, o Protocolo Completo prepara perfeitamente o terreno folicular da Raíz às pontas fazendo também um Detox no couro.',
     items: [
-      'Proteína do Trigo Pro Filler (100g)',
+      'Proteína do Trigo Pro Filler (200g)',
       'Sérum Fortalecedor (60 ml)',
-      'Shampoo Super Hidratante Sweet Moment (240 ml)'
+      'Shampoo Antioxidante Mineral (250 ml)'
     ],
     imageUrl: '/products/protocolo-3-kit-cutout.webp',
-    infoBox: 'Para quem busca limpeza suave com hidratação intensa sem ressecar, o Protocolo Completo inclui o Shampoo Super Hidratante Sweet Moment (Chlorella e Fiber Detox), que remove depósitos minerais da água e prepara os fios da raiz às pontas.',
+    infoBox: 'Caso o seu cabelo também apresente oleosidade excessiva, dando o aspecto grudado e reduzindo o balanço natural, o Protocolo Completo prepara perfeitamente o terreno folicular da Raíz às pontas fazendo também um Detox no couro.',
     hasFreeShipping: true,
-    checkoutUrl: 'https://pay.youshop.com.br/BRFYWVIZZTWAMNB1',
+    checkoutUrl: 'https://pay.youshop.com.br/QE2D9SOATVDQ3G95',
     bonusSection: {
       title: 'KIT EXCLUSIVO',
       itemCountLabel: '6 itens',
@@ -278,17 +280,15 @@ export default function OfferSelector({ selectedId, onSelect }: OfferSelectorPro
                 <div className="absolute inset-x-6 bottom-2 h-12 rounded-full bg-bordo/10 blur-xl" />
                 {protocol.imageUrl ? (
                   <picture className="relative z-10 w-full h-full flex items-center justify-center">
-                    {protocol.id !== 3 && (
-                      <source
-                        type="image/avif"
-                        srcSet={
-                          protocol.id === 1
-                            ? '/products/proteina-trigo-pro-filler-cutout-mob.avif 600w, /products/proteina-trigo-pro-filler-cutout.avif 1000w'
-                            : protocol.imageUrl.replace('.webp', '.avif')
-                        }
-                        sizes="(max-width: 640px) 100vw, 50vw"
-                      />
-                    )}
+                    <source
+                      type="image/avif"
+                      srcSet={
+                        protocol.id === 1
+                          ? '/products/proteina-trigo-pro-filler-cutout-mob.avif 600w, /products/proteina-trigo-pro-filler-cutout.avif 1000w'
+                          : protocol.imageUrl.replace('.webp', '.avif')
+                      }
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                    />
                     <source
                       type="image/webp"
                       srcSet={
