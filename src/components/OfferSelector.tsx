@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, ShieldCheck, Truck } from 'lucide-react';
 import { Protocol } from '../types';
@@ -204,6 +205,21 @@ const GlassBottle = ({ className = "w-24 h-32" }: { className?: string }) => (
   </svg>
 );
 
+// Anchor ids for each protocol card. The hero summary card lives outside
+// React (static HTML in index.html) and links to these ids, so each of its
+// rows scrolls to — and preselects — its own protocol.
+const protocolAnchorIds: Record<number, string> = {
+  1: 'oferta-essencial',
+  2: 'oferta-intensivo',
+  3: 'oferta-completo',
+};
+
+const protocolIdByAnchorHash: Record<string, number> = {
+  '#oferta-essencial': 1,
+  '#oferta-intensivo': 2,
+  '#oferta-completo': 3,
+};
+
 interface OfferSelectorProps {
   selectedId: number;
   onSelect: (id: number) => void;
@@ -221,6 +237,26 @@ const renderNumberedText = (text: string, numberClassName = 'number-inline') =>
   );
 
 export default function OfferSelector({ selectedId, onSelect }: OfferSelectorProps) {
+  // Bridge with the static hero card: whenever the URL hash points to a
+  // protocol anchor, select that protocol so the highlighted card and the
+  // purchase/checkout buttons follow the visitor's choice. Runs on mount
+  // (hash already in the URL) and on every hashchange (hero card clicks).
+  useEffect(() => {
+    const syncSelectionWithHash = () => {
+      const protocolId = protocolIdByAnchorHash[window.location.hash];
+      if (!protocolId) return;
+      onSelect(protocolId);
+      // Native anchor scrolling is missed when the click lands before
+      // hydration (the hero is static HTML) or the hash was already in the
+      // URL on load, so scroll to the card explicitly as a guarantee.
+      document.getElementById(protocolAnchorIds[protocolId])?.scrollIntoView();
+    };
+
+    syncSelectionWithHash();
+    window.addEventListener('hashchange', syncSelectionWithHash);
+    return () => window.removeEventListener('hashchange', syncSelectionWithHash);
+  }, [onSelect]);
+
   return (
     <>
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch max-w-6xl mx-auto">
@@ -230,9 +266,9 @@ export default function OfferSelector({ selectedId, onSelect }: OfferSelectorPro
         return (
           <motion.div
             key={protocol.id}
-            id={`protocol-card-${protocol.id}`}
+            id={protocolAnchorIds[protocol.id]}
             onClick={() => onSelect(protocol.id)}
-            className={`relative h-full rounded-[28px] border cursor-pointer select-none transition-all duration-300 flex flex-col overflow-hidden ${
+            className={`relative h-full scroll-mt-24 sm:scroll-mt-32 rounded-[28px] border cursor-pointer select-none transition-all duration-300 flex flex-col overflow-hidden ${
               isSelected
                 ? 'border-bordo ring-4 ring-bordo/80 bg-gradient-to-b from-[#FFF9F9] to-white shadow-[0_26px_52px_rgba(78,20,28,0.24)] scale-[1.02] z-20'
                 : 'border-tan-deep/30 bg-white opacity-90 shadow-[0_14px_30px_rgba(42,33,27,0.10)] hover:border-bordo/45 hover:opacity-100 hover:scale-[1.01]'
