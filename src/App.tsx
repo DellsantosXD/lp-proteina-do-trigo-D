@@ -74,26 +74,44 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const visibleCtas = new Set<Element>();
-    const pageCtas = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('a[href="#oferta"], a[href="#checkout"]')
-    ).filter((cta) => !cta.closest('[data-floating-cta]'));
-
-    if (!pageCtas.length || !('IntersectionObserver' in window)) {
+    if (!('IntersectionObserver' in window)) {
       return;
     }
 
-    const observer = new IntersectionObserver(
+    const visibleTargets = new Set<Element>();
+    const updateVisibility = () => setHasVisiblePageCta(visibleTargets.size > 0);
+
+    // Page CTAs and purchase buttons: the floating bar is redundant while any
+    // of them is on screen. Purchase buttons point to the YouShop checkout,
+    // not to "#checkout", so they must be matched by their checkout URL.
+    const pageCtas = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(
+        'a[href="#oferta"], a[href="#checkout"], a[href^="https://pay.youshop.com.br/"]'
+      )
+    ).filter((cta) => !cta.closest('[data-floating-cta]'));
+
+    // Whole sections where the bar would cover content: the offers section
+    // (which contains the #oferta anchor) and the FAQ right after it.
+    const hiddenSections = [
+      document.getElementById('oferta')?.closest('section'),
+      document.getElementById('faq'),
+    ].filter((section): section is HTMLElement => Boolean(section));
+
+    if (!pageCtas.length && !hiddenSections.length) {
+      return;
+    }
+
+    const ctaObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
-            visibleCtas.add(entry.target);
+            visibleTargets.add(entry.target);
           } else {
-            visibleCtas.delete(entry.target);
+            visibleTargets.delete(entry.target);
           }
         });
 
-        setHasVisiblePageCta(visibleCtas.size > 0);
+        updateVisibility();
       },
       {
         threshold: [0, 0.35, 0.65],
@@ -101,9 +119,30 @@ export default function App() {
       }
     );
 
-    pageCtas.forEach((cta) => observer.observe(cta));
+    // Sections are taller than the viewport, so any intersection counts;
+    // a ratio threshold would never be reached on mobile.
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleTargets.add(entry.target);
+          } else {
+            visibleTargets.delete(entry.target);
+          }
+        });
 
-    return () => observer.disconnect();
+        updateVisibility();
+      },
+      { threshold: 0 }
+    );
+
+    pageCtas.forEach((cta) => ctaObserver.observe(cta));
+    hiddenSections.forEach((section) => sectionObserver.observe(section));
+
+    return () => {
+      ctaObserver.disconnect();
+      sectionObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
